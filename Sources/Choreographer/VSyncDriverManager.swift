@@ -44,7 +44,9 @@ class VSyncDriverManager {
         }
         
         private func notifyObservers(context: VSyncEventContext) {
-            for observer in self.observers {
+            // A handler may invalidate other observers, which must not receive
+            // this frame once they have been removed.
+            for observer in observers where observers.contains(observer) {
                 observer.notifyFrameUpdate(context: context)
             }
         }
@@ -73,7 +75,13 @@ class VSyncDriverManager {
         let instance = try compatibleOrNewDriverInstance(for: request)
         instance.observers.insert(observer)
         observer.owner = instance
-        try instance.updateState()
+        do {
+            try instance.updateState()
+        } catch {
+            instance.observers.remove(observer)
+            observer.owner = nil
+            throw error
+        }
     }
     
     func removeObserver(_ observer: VSyncObserver) throws {
@@ -81,6 +89,7 @@ class VSyncDriverManager {
             return
         }
         ownerDriverInstance.observers.remove(observer)
+        observer.owner = nil
         try ownerDriverInstance.updateState()
     }
     

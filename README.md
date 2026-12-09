@@ -7,6 +7,8 @@ A simple cross-platform library for handling VSync events.
 - macOS (10.15+)
 - iOS (13.0+)
 
+On macOS 14 and later, observers are driven by the screen's `CADisplayLink`. Earlier macOS versions use `CVDisplayLink`, which is stopped off the main thread so that a stalled display link thread cannot block the caller.
+
 ## Getting Started
 
 In your `Package.swift` manifest file, add the following dependency to your dependencies argument:
